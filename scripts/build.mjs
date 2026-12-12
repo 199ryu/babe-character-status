@@ -27,21 +27,24 @@ const body=await response.text();assert.ok(body.includes('bundle-check'));assert
 const head=await compiled.default(new Request(url,{method:'HEAD'}));assert.equal(head.body,null);
 const post=await compiled.default(new Request(url,{method:'POST'}));assert.equal(post.status,405);assert.equal(post.headers.get('allow'),'GET, HEAD');
 const svgBytes=Buffer.byteLength(body);assert.ok(4*Math.ceil(svgBytes/3)+1024<6_000_000,'Response payload is too large');
-const motionUrl=new URL(url);motionUrl.searchParams.set('stage','2');motionUrl.searchParams.set('scenario','corruption');
-const motionResponse=await compiled.default(new Request(motionUrl));assert.equal(motionResponse.status,200);
-const motionBody=await motionResponse.text();assert.ok(motionBody.includes('data-motion="stage-2"'));assert.equal((motionBody.match(/class="motion-frame"/g)||[]).length,72);assert.ok(motionBody.includes('data-aura-motion="stage-2"'));
-const motionSvgBytes=Buffer.byteLength(motionBody);assert.ok(4*Math.ceil(motionSvgBytes/3)+1024<6_000_000,'Animated response payload is too large');
-motionUrl.searchParams.set('stage','3');
-const stage3Response=await compiled.default(new Request(motionUrl));assert.equal(stage3Response.status,200);
-const stage3Body=await stage3Response.text();assert.ok(stage3Body.includes('data-motion="stage-3"'));assert.ok(stage3Body.includes('data-aura-motion="stage-3"'));assert.equal((stage3Body.match(/class="motion-frame"/g)||[]).length,72);
-assert.ok(4*Math.ceil(Buffer.byteLength(stage3Body)/3)+1024<6_000_000,'Stage 3 response payload is too large');
-for(const stage of ['1','4']){
+assert.ok(!body.includes('class="motion-frame"'));
+const clips=JSON.parse(await readFile(join(root,'src/status/motion.json'),'utf8')).clips;
+const motionSvgBytes={};
+for(const [stage,theme] of Object.entries({1:'red',2:'pink',3:'pink',4:'purple'})){
+  const motionUrl=new URL(url);
   motionUrl.searchParams.set('stage',stage);
-  const response=await compiled.default(new Request(motionUrl));assert.equal(response.status,200);
-  const body=await response.text();assert.ok(body.includes(`data-aura-motion="stage-${stage}"`));
-  assert.ok(body.includes('id="character-sprite"'));assert.ok(!body.includes('class="motion-frame"'));
+  motionUrl.searchParams.set('scenario','corruption');
+  const response=await compiled.default(new Request(motionUrl));
+  assert.equal(response.status,200);
+  const body=await response.text();
+  assert.ok(body.includes(`data-character="${theme}" data-motion="stage-${stage}"`));
+  assert.ok(!body.includes('id="character-sprite"'));
+  assert.equal((body.match(/class="motion-frame"/g)||[]).length,72);
+  assert.deepEqual(body.match(/data:image\/webp;base64,[^"]+/g),clips[theme]);
+  assert.ok(body.includes(`data-aura-motion="stage-${stage}"`));
   assert.equal((body.match(/class="aura-video-frame"/g)||[]).length,120);
-  assert.ok(4*Math.ceil(Buffer.byteLength(body)/3)+1024<6_000_000,'Aura response payload is too large');
+  motionSvgBytes[stage]=Buffer.byteLength(body);
+  assert.ok(4*Math.ceil(motionSvgBytes[stage]/3)+1024<6_000_000,`Stage ${stage} payload is too large`);
 }
 const report={function:fn.name,bundler:fn.bundler,runtime:fn.runtimeVersion,runtimeAPIVersion:fn.buildData.runtimeAPIVersion,routes:fn.routes,bundledModuleGet:200,bundledModuleHeadEmpty:true,bundledModulePost:405,svgBytes,motionSvgBytes,motionFrames:72,publishFiles:publishEntries,boundary:'Official local function bundle and imported compiled user module; not Lambda/Netlify deployment.'};
 await writeFile(join(output,'checks.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

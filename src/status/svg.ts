@@ -160,10 +160,9 @@ export function renderStatus(state:StatusState):string {
   // dark header fill cannot cut it off early. The profile glass is painted
   // afterwards so the image behind it can show through its translucent fill.
   const portraitOcclusion=`<filter id="frame-occlusion" x="0" y="0" width="512" height="${height}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.333333 0.333333 0.333333 0 0" result="frame-light"/><feComposite in="frame-light" in2="SourceAlpha" operator="in"/><feComponentTransfer><feFuncA type="linear" slope="-4" intercept="2.5"/></feComponentTransfer><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter><mask id="portrait-visibility" x="0" y="0" width="512" height="${height}" maskUnits="userSpaceOnUse"><g filter="url(#frame-occlusion)">${panelSlices(insertions)}</g></mask>`;
-  const animatedStage=state.stage===2||state.stage===3?state.stage:null;
-  const auraStage=state.stage===1||state.stage===2||state.stage===3||state.stage===4?state.stage:null;
-  const portraitBackdrop=auraStage?renderAuraMotion(portraitBottom,auraStage,height):`<image data-scene-background="true" x="0" y="0" width="512" height="${height}" preserveAspectRatio="none" href="${artwork.panels[theme].aura}"/>`;
-  const portraitLayer=animatedStage?renderMotionPortrait(portraitTop,animatedStage):`<svg data-character="${theme}" x="14" y="${portraitTop}" width="350" height="464" viewBox="${portrait.x} ${portrait.y} ${portrait.width} ${portrait.height}" preserveAspectRatio="xMidYMin slice" overflow="hidden"><use href="#character-sprite"/></svg>`;
+  const animatedStage=state.stage===1||state.stage===2||state.stage===3||state.stage===4?state.stage:null;
+  const portraitBackdrop=animatedStage?renderAuraMotion(portraitBottom,animatedStage,height):`<image data-scene-background="true" x="0" y="0" width="512" height="${height}" preserveAspectRatio="none" href="${artwork.panels[theme].aura}"/>`;
+  const portraitLayer=animatedStage?renderMotionPortrait(portraitTop,animatedStage,theme):`<svg data-character="${theme}" x="14" y="${portraitTop}" width="350" height="464" viewBox="${portrait.x} ${portrait.y} ${portrait.width} ${portrait.height}" preserveAspectRatio="xMidYMin slice" overflow="hidden"><use href="#character-sprite"/></svg>`;
   const characterSprite=animatedStage?'':`<image id="character-sprite" width="${characters.width}" height="${characters.height}" href="${characters.image}"/>`;
   const percentage=(key:'arousal'|'shame')=>{
     const value=state[key];const count=value===null?0:Math.round(value/100*8);
