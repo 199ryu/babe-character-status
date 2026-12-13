@@ -21,7 +21,7 @@ const portraits = {
   purple: preparePortrait(motion.clips.purple),
 };
 
-export function renderMotionPortrait(top:number,stage:1|2|3|4,theme:Theme):string {
+export function renderMotionPortrait(top:number,stage:0|1|2|3|4,theme:Theme):string {
   const crop=motion.crop;
   return `<svg data-character="${theme}" data-motion="stage-${stage}" x="14" y="${top}" width="350" height="464" viewBox="${crop.x} ${crop.y} ${crop.width} ${crop.height}" preserveAspectRatio="xMidYMin slice" overflow="hidden">${portraits[theme]}</svg>`;
 }

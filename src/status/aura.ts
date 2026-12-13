@@ -1,8 +1,8 @@
 import videos from './aura-video.json' with {type:'json'};
 
-type AuraStage=1|2|3|4;
+type AuraStage=0|1|2|3|4;
 type AuraTheme=keyof typeof videos.panels;
-const themeByStage:Record<AuraStage,AuraTheme>={1:'red',2:'pink',3:'pink',4:'purple'};
+const themeByStage:Record<AuraStage,AuraTheme>={0:'red',1:'red',2:'pink',3:'pink',4:'purple'};
 
 // Cache immutable image definitions and frame timing once per function instance.
 const prepared=Object.fromEntries(Object.entries(videos.panels).map(([theme,clip])=>{

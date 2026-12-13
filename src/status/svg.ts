@@ -164,10 +164,10 @@ export function renderStatus(state:StatusState):string {
   const animatedStage = state.stage === 'na'
     ? (state.scenario === 'ally' || state.scenario === 'reversal'
       ? ({red:1, pink:2, purple:4} as const)[theme] : null)
-    : state.stage || null;
-  const portraitBackdrop=animatedStage?renderAuraMotion(portraitBottom,animatedStage,height):`<image data-scene-background="true" x="0" y="0" width="512" height="${height}" preserveAspectRatio="none" href="${artwork.panels[theme].aura}"/>`;
-  const portraitLayer=animatedStage?renderMotionPortrait(portraitTop,animatedStage,theme):`<svg data-character="${theme}" x="14" y="${portraitTop}" width="350" height="464" viewBox="${portrait.x} ${portrait.y} ${portrait.width} ${portrait.height}" preserveAspectRatio="xMidYMin slice" overflow="hidden"><use href="#character-sprite"/></svg>`;
-  const characterSprite=animatedStage?'':`<image id="character-sprite" width="${characters.width}" height="${characters.height}" href="${characters.image}"/>`;
+    : state.stage;
+  const portraitBackdrop=animatedStage!==null?renderAuraMotion(portraitBottom,animatedStage,height):`<image data-scene-background="true" x="0" y="0" width="512" height="${height}" preserveAspectRatio="none" href="${artwork.panels[theme].aura}"/>`;
+  const portraitLayer=animatedStage!==null?renderMotionPortrait(portraitTop,animatedStage,theme):`<svg data-character="${theme}" x="14" y="${portraitTop}" width="350" height="464" viewBox="${portrait.x} ${portrait.y} ${portrait.width} ${portrait.height}" preserveAspectRatio="xMidYMin slice" overflow="hidden"><use href="#character-sprite"/></svg>`;
+  const characterSprite=animatedStage!==null?'':`<image id="character-sprite" width="${characters.width}" height="${characters.height}" href="${characters.image}"/>`;
   const percentage=(key:'arousal'|'shame')=>{
     const value=state[key];const count=value===null?0:Math.round(value/100*8);
     return artwork.gauges[key].cells.slice(0,count).map(cell=>`<rect data-gauge="${key}" x="${cell.x}" y="${shift(cell.y)}" width="${cell.width}" height="${cell.height}" rx="1" fill="url(#gauge-fill)" stroke="${PALETTE[theme].light}"/>`).join('');

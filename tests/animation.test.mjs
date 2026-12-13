@@ -15,11 +15,11 @@ test('explicit stage controls both animations across scenarios, modes and phases
   for(const scenario of [...SCENARIOS,'unknown'])
     for(const mode of MODES)
       for(const phase of PHASES)
-        for(const stage of [1,2,3,4]){
+        for(const stage of [0,1,2,3,4]){
           const state=snapshot(scenario,mode,String(stage),phase);
           assert.equal(state.stage,stage,[scenario,mode,phase,stage].join('/'));
           const svg=renderStatus(state);
-          const theme=['','red','pink','pink','purple'][stage];
+          const theme=['red','red','pink','pink','purple'][stage];
           assert.ok(svg.includes(`data-character="${theme}" data-motion="stage-${stage}"`));
           assert.ok(svg.includes(`data-aura-motion="stage-${stage}"`));
           assert.equal(svg.split('data-gauge="stage"').length-1,stage);
@@ -45,9 +45,11 @@ test('stage-free scenarios use the mode theme without inventing a gauge',()=>{
       assert.ok(!svg.includes('data-gauge="stage"'));
     }
 });
-test('stage zero remains static',()=>{
+test('stage zero keeps its label and empty gauge',()=>{
   for(const scenario of ['daily','corruption']){
     const svg=renderStatus(snapshot(scenario,'hero','0'));
-    assert.ok(!svg.includes('data-motion=')&&!svg.includes('data-aura-motion='));
+    assert.ok(svg.includes(scenario==='daily'?'0단계 (일상)':'0단계'));
+    assert.ok(!svg.includes('data-gauge="stage"'));
+    assert.ok(!svg.includes('id="character-sprite"'));
   }
 });
