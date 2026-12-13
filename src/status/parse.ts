@@ -58,17 +58,20 @@ export function parseStatus(url: URL): ParseResult {
   const mode = enumeration('mode', MODES);
   const scenario = enumeration('scenario', SCENARIOS);
   const outfit = text('outfit');
-  let stage: Stage | null = params.get('stage') === 'na' ? 'na' : integer('stage', 4, 1) as Stage | null;
-  // Only known scenarios can establish a contradictory combination. Do not
-  // guess a scenario from mode, or erase a valid stage when scenario is unknown.
-  if (stage !== null && scenario !== null) {
-    const valid = scenario === 'daily' ? stage === 0
-      : scenario === 'corruption' ? stage !== 'na'
-      : stage === 'na';
-    if (!valid) {
-      stage = null;
-      issues.push('stage:scenario-mismatch');
-    }
+  // A stale scenario must not discard an explicit stage during a transition.
+  const rawStage = params.get('stage');
+  const label = rawStage?.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
+  const match = label?.match(/^0?([0-4])(?:\s*단계)?$/);
+  const stageFree = scenario === 'ally' || scenario === 'reversal';
+  let stage: Stage | null = null;
+  if (match) {
+    stage = Number(match[1]) as Exclude<Stage, 'na'>;
+    if (stageFree || (scenario === 'daily' && stage !== 0)) issues.push('stage:scenario-mismatch');
+  } else if (label?.toLowerCase() === 'na') {
+    if (stageFree || scenario === null) stage = 'na';
+    else issues.push('stage:scenario-mismatch');
+  } else {
+    noteInvalid('stage', rawStage);
   }
   const reality = enumeration('reality', REALITIES);
   const reason = text('reason', true);
